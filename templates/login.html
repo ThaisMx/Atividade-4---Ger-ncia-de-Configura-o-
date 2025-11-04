@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>100 Dates - Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-header">
+            <h1>💕 100 Dates</h1>
+            <p>Jornada de momentos inesquecíveis para casais</p>
+        </div>
+
+        <div class="login-form-container" id="loginForm">
+            <h2>Entrar</h2>
+            <form id="loginFormElement">
+                <div class="form-group">
+                    <label for="login_couple_name">Nome do Casal</label>
+                    <input type="text" id="login_couple_name" name="couple_name" required placeholder="Ex: Ana & João">
+                </div>
+                <div class="form-group">
+                    <label for="login_password">Senha</label>
+                    <input type="password" id="login_password" name="password" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Entrar</button>
+                <div class="form-footer">
+                    <p>Primeira vez aqui? <a href="#" id="showRegister">Criar conta</a></p>
+                </div>
+            </form>
+        </div>
+
+        <div class="login-form-container" id="registerForm" style="display: none;">
+            <h2>Criar Conta</h2>
+            <form id="registerFormElement">
+                <div class="form-group">
+                    <label for="couple_name">Nome do Casal</label>
+                    <input type="text" id="couple_name" name="couple_name" required placeholder="Ex: Ana & João">
+                    <small>Este será o nome de login de vocês</small>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="partner1_name">Parceiro(a) 1</label>
+                        <input type="text" id="partner1_name" name="partner1_name" required placeholder="Nome">
+                    </div>
+                    <div class="form-group">
+                        <label for="partner2_name">Parceiro(a) 2</label>
+                        <input type="text" id="partner2_name" name="partner2_name" required placeholder="Nome">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="password">Senha</label>
+                    <input type="password" id="password" name="password" required minlength="6">
+                    <small>Mínimo 6 caracteres</small>
+                </div>
+                <div class="form-group">
+                    <label for="confirm_password">Confirmar Senha</label>
+                    <input type="password" id="confirm_password" name="confirm_password" required minlength="6">
+                </div>
+                <button type="submit" class="btn btn-primary">Criar Conta</button>
+                <div class="form-footer">
+                    <p>Já tem conta? <a href="#" id="showLogin">Fazer login</a></p>
+                </div>
+            </form>
+        </div>
+
+        <div class="alert" id="alert" style="display: none;"></div>
+    </div>
+
+    <script>
+        const loginForm = document.getElementById('loginForm');
+        const registerForm = document.getElementById('registerForm');
+        const showRegisterBtn = document.getElementById('showRegister');
+        const showLoginBtn = document.getElementById('showLogin');
+        const alertBox = document.getElementById('alert');
+
+        showRegisterBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            loginForm.style.display = 'none';
+            registerForm.style.display = 'block';
+            alertBox.style.display = 'none';
+        });
+
+        showLoginBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            registerForm.style.display = 'none';
+            loginForm.style.display = 'block';
+            alertBox.style.display = 'none';
+        });
+
+        function showAlert(message, type = 'error') {
+            alertBox.textContent = message;
+            alertBox.className = `alert alert-${type}`;
+            alertBox.style.display = 'block';
+            setTimeout(() => {
+                alertBox.style.display = 'none';
+            }, 5000);
+        }
+
+        document.getElementById('loginFormElement').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const formData = {
+                couple_name: document.getElementById('login_couple_name').value,
+                password: document.getElementById('login_password').value
+            };
+
+            try {
+                const response = await fetch('/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    window.location.href = '/dashboard';
+                } else {
+                    showAlert(data.message);
+                }
+            } catch (error) {
+                showAlert('Erro ao fazer login. Tente novamente.');
+            }
+        });
+
+        document.getElementById('registerFormElement').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirm_password').value;
+
+            if (password !== confirmPassword) {
+                showAlert('As senhas não coincidem!');
+                return;
+            }
+
+            const formData = {
+                couple_name: document.getElementById('couple_name').value,
+                partner1_name: document.getElementById('partner1_name').value,
+                partner2_name: document.getElementById('partner2_name').value,
+                password: password
+            };
+
+            try {
+                const response = await fetch('/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(formData)
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('Conta criada com sucesso! Faça login.', 'success');
+                    setTimeout(() => {
+                        registerForm.style.display = 'none';
+                        loginForm.style.display = 'block';
+                    }, 2000);
+                } else {
+                    showAlert(data.message);
+                }
+            } catch (error) {
+                showAlert('Erro ao criar conta. Tente novamente.');
+            }
+        });
+    </script>
+</body>
+</html>

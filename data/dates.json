@@ -1,0 +1,602 @@
+[
+  {
+    "id": 1,
+    "title": "Andar a cavalo",
+    "category": "aventura",
+    "description": "Façam uma aula de equitação ou passeio a cavalo"
+  },
+  {
+    "id": 2,
+    "title": "Fazer trilha",
+    "category": "aventura",
+    "description": "Escolham uma trilha e apreciem a natureza juntos"
+  },
+  {
+    "id": 3,
+    "title": "Tirolesa",
+    "category": "aventura",
+    "description": "Sintam a adrenalina voando pela tirolesa"
+  },
+  {
+    "id": 4,
+    "title": "Caiaque",
+    "category": "aventura",
+    "description": "Remem juntos em um caiaque"
+  },
+  {
+    "id": 5,
+    "title": "Escalada indoor",
+    "category": "aventura",
+    "description": "Desafiem-se em uma parede de escalada"
+  },
+  {
+    "id": 6,
+    "title": "Paintball",
+    "category": "aventura",
+    "description": "Joguem paintball - mesma equipe ou rivais!"
+  },
+  {
+    "id": 7,
+    "title": "Parque de diversões",
+    "category": "aventura",
+    "description": "Voltem a ser crianças em um parque"
+  },
+  {
+    "id": 8,
+    "title": "Kart",
+    "category": "aventura",
+    "description": "Compitam em uma corrida de kart"
+  },
+  {
+    "id": 9,
+    "title": "Stand-up paddle",
+    "category": "aventura",
+    "description": "Tentem manter o equilíbrio no SUP"
+  },
+  {
+    "id": 10,
+    "title": "Arvorismo",
+    "category": "aventura",
+    "description": "Atravessem pontes suspensas nas árvores"
+  },
+  {
+    "id": 11,
+    "title": "Mergulho",
+    "category": "aventura",
+    "description": "Explorem o mundo subaquático juntos"
+  },
+  {
+    "id": 12,
+    "title": "Rafting",
+    "category": "aventura",
+    "description": "Desçam corredeiras em uma balsa"
+  },
+  {
+    "id": 13,
+    "title": "Parapente",
+    "category": "aventura",
+    "description": "Voem juntos (se tiverem coragem!)"
+  },
+  {
+    "id": 14,
+    "title": "Canyoning",
+    "category": "aventura",
+    "description": "Desçam cânions explorando cachoeiras"
+  },
+  {
+    "id": 15,
+    "title": "Passeio de balão",
+    "category": "aventura",
+    "description": "Vejam o nascer do sol de um balão"
+  },
+  {
+    "id": 16,
+    "title": "Surf ou bodyboard",
+    "category": "aventura",
+    "description": "Peguem umas ondas juntos"
+  },
+  {
+    "id": 17,
+    "title": "Mountain bike",
+    "category": "aventura",
+    "description": "Façam uma trilha de bike na natureza"
+  },
+  {
+    "id": 18,
+    "title": "Rapel",
+    "category": "aventura",
+    "description": "Desçam uma cachoeira ou paredão"
+  },
+  {
+    "id": 19,
+    "title": "Voo de helicóptero",
+    "category": "aventura",
+    "description": "Vejam a cidade de cima"
+  },
+  {
+    "id": 20,
+    "title": "Acampamento selvagem",
+    "category": "aventura",
+    "description": "Acampem em lugar remoto, só vocês dois"
+  },
+  {
+    "id": 21,
+    "title": "Piquenique no parque",
+    "category": "natureza",
+    "description": "Preparem uma cesta e relaxem ao ar livre"
+  },
+  {
+    "id": 22,
+    "title": "Ver o nascer do sol",
+    "category": "natureza",
+    "description": "Acordem cedo para ver o sol nascer"
+  },
+  {
+    "id": 23,
+    "title": "Ver o pôr do sol",
+    "category": "natureza",
+    "description": "Encontrem um lugar especial para o pôr do sol"
+  },
+  {
+    "id": 24,
+    "title": "Observar estrelas",
+    "category": "natureza",
+    "description": "Deitem no chão e admirem o céu noturno"
+  },
+  {
+    "id": 25,
+    "title": "Visitar jardim botânico",
+    "category": "natureza",
+    "description": "Caminhem entre flores e plantas"
+  },
+  {
+    "id": 26,
+    "title": "Fazer um jardim juntos",
+    "category": "natureza",
+    "description": "Plantem flores ou temperos"
+  },
+  {
+    "id": 27,
+    "title": "Praia ao amanhecer",
+    "category": "natureza",
+    "description": "Aproveitem a praia vazia de manhã cedo"
+  },
+  {
+    "id": 28,
+    "title": "Cachoeira",
+    "category": "natureza",
+    "description": "Encontrem uma cachoeira para explorar"
+  },
+  {
+    "id": 29,
+    "title": "Fotografia de natureza",
+    "category": "natureza",
+    "description": "Saiam para fotografar paisagens"
+  },
+  {
+    "id": 30,
+    "title": "Colher frutas",
+    "category": "natureza",
+    "description": "Visitem um pomar e colham frutas"
+  },
+  {
+    "id": 31,
+    "title": "Caminhar na chuva",
+    "category": "natureza",
+    "description": "Aproveitem um dia chuvoso para caminhar"
+  },
+  {
+    "id": 32,
+    "title": "Lago ou lagoa",
+    "category": "natureza",
+    "description": "Passem uma tarde perto da água"
+  },
+  {
+    "id": 33,
+    "title": "Observar pássaros",
+    "category": "natureza",
+    "description": "Levem binóculos e identifiquem aves"
+  },
+  {
+    "id": 34,
+    "title": "Parque nacional",
+    "category": "natureza",
+    "description": "Visitem um parque nacional"
+  },
+  {
+    "id": 35,
+    "title": "Piquenique noturno",
+    "category": "natureza",
+    "description": "Jantem ao ar livre sob as estrelas"
+  },
+  {
+    "id": 36,
+    "title": "Museu",
+    "category": "cultura",
+    "description": "Visitem um museu que nunca foram"
+  },
+  {
+    "id": 37,
+    "title": "Teatro",
+    "category": "cultura",
+    "description": "Assistam a uma peça de teatro"
+  },
+  {
+    "id": 38,
+    "title": "Show de música ao vivo",
+    "category": "cultura",
+    "description": "Curtam um show juntos"
+  },
+  {
+    "id": 39,
+    "title": "Cinema clássico",
+    "category": "cultura",
+    "description": "Assistam a um filme cult ou antigo"
+  },
+  {
+    "id": 40,
+    "title": "Livraria",
+    "category": "cultura",
+    "description": "Passem horas em uma livraria, escolham livros um para o outro"
+  },
+  {
+    "id": 41,
+    "title": "Feira de artesanato",
+    "category": "cultura",
+    "description": "Explorem uma feira local"
+  },
+  {
+    "id": 42,
+    "title": "Galeria de arte",
+    "category": "cultura",
+    "description": "Apreciem arte contemporânea"
+  },
+  {
+    "id": 43,
+    "title": "Concerto sinfônico",
+    "category": "cultura",
+    "description": "Ouçam música clássica ao vivo"
+  },
+  {
+    "id": 44,
+    "title": "Poetry slam",
+    "category": "cultura",
+    "description": "Assistam a batalhas de poesia"
+  },
+  {
+    "id": 45,
+    "title": "Centro histórico",
+    "category": "cultura",
+    "description": "Façam um tour pela parte antiga da cidade"
+  },
+  {
+    "id": 46,
+    "title": "Festival cultural",
+    "category": "cultura",
+    "description": "Participem de um festival"
+  },
+  {
+    "id": 47,
+    "title": "Stand-up comedy",
+    "category": "cultura",
+    "description": "Riam muito com comédia ao vivo"
+  },
+  {
+    "id": 48,
+    "title": "Biblioteca antiga",
+    "category": "cultura",
+    "description": "Visitem uma biblioteca histórica"
+  },
+  {
+    "id": 49,
+    "title": "Ópera ou ballet",
+    "category": "cultura",
+    "description": "Vivenciem uma experiência clássica"
+  },
+  {
+    "id": 50,
+    "title": "Aula de dança",
+    "category": "cultura",
+    "description": "Aprendam um novo estilo de dança"
+  },
+  {
+    "id": 51,
+    "title": "Cozinhar um prato novo",
+    "category": "casa",
+    "description": "Escolham uma receita desafiadora e cozinhem juntos"
+  },
+  {
+    "id": 52,
+    "title": "Noite sem celular",
+    "category": "casa",
+    "description": "Desliguem todos os dispositivos e conversem"
+  },
+  {
+    "id": 53,
+    "title": "Maratona de série",
+    "category": "casa",
+    "description": "Assistam uma série inteira juntos"
+  },
+  {
+    "id": 54,
+    "title": "Spa em casa",
+    "category": "casa",
+    "description": "Massagens, máscaras faciais, relaxamento total"
+  },
+  {
+    "id": 55,
+    "title": "Noite de jogos de tabuleiro",
+    "category": "casa",
+    "description": "Joguem jogos de tabuleiro até tarde"
+  },
+  {
+    "id": 56,
+    "title": "Construir algo juntos",
+    "category": "casa",
+    "description": "DIY: montem um móvel ou projeto"
+  },
+  {
+    "id": 57,
+    "title": "Karaokê caseiro",
+    "category": "casa",
+    "description": "Cantem suas músicas favoritas"
+  },
+  {
+    "id": 58,
+    "title": "Fazer uma pizza do zero",
+    "category": "casa",
+    "description": "Desde a massa até os ingredientes"
+  },
+  {
+    "id": 59,
+    "title": "Pintar juntos",
+    "category": "casa",
+    "description": "Tela, tintas e criatividade"
+  },
+  {
+    "id": 60,
+    "title": "Ler para o outro",
+    "category": "casa",
+    "description": "Escolham um livro e leiam em voz alta"
+  },
+  {
+    "id": 61,
+    "title": "Origami",
+    "category": "casa",
+    "description": "Aprendam a fazer origamis"
+  },
+  {
+    "id": 62,
+    "title": "Noite de sobremesas",
+    "category": "casa",
+    "description": "Façam 3 sobremesas diferentes"
+  },
+  {
+    "id": 63,
+    "title": "Reorganizar um cômodo",
+    "category": "casa",
+    "description": "Mudem a decoração juntos"
+  },
+  {
+    "id": 64,
+    "title": "Videogame cooperativo",
+    "category": "casa",
+    "description": "Joguem um jogo cooperativo"
+  },
+  {
+    "id": 65,
+    "title": "Criar playlist juntos",
+    "category": "casa",
+    "description": "Montem a playlist do relacionamento"
+  },
+  {
+    "id": 66,
+    "title": "24h dizendo SIM",
+    "category": "desafio",
+    "description": "Concordem com tudo que o outro propor (com limites!)"
+  },
+  {
+    "id": 67,
+    "title": "Trocar de papéis",
+    "category": "desafio",
+    "description": "Imitem o jeito um do outro o dia todo"
+  },
+  {
+    "id": 68,
+    "title": "Falar apenas em inglês",
+    "category": "desafio",
+    "description": "Um dia inteiro em outro idioma"
+  },
+  {
+    "id": 69,
+    "title": "Aprender algo novo juntos",
+    "category": "desafio",
+    "description": "Escolham uma habilidade e pratiquem"
+  },
+  {
+    "id": 70,
+    "title": "Voluntariado",
+    "category": "desafio",
+    "description": "Ajudem uma causa social juntos"
+  },
+  {
+    "id": 71,
+    "title": "Jejum de redes sociais",
+    "category": "desafio",
+    "description": "48h sem Instagram, TikTok, etc"
+  },
+  {
+    "id": 72,
+    "title": "Fazer algo que nunca fizeram",
+    "category": "desafio",
+    "description": "Saiam totalmente da zona de conforto"
+  },
+  {
+    "id": 73,
+    "title": "Cozinha às cegas",
+    "category": "desafio",
+    "description": "Um venda os olhos, outro guia a receita"
+  },
+  {
+    "id": 74,
+    "title": "Dia sem gastar dinheiro",
+    "category": "desafio",
+    "description": "Diversão gratuita o dia inteiro"
+  },
+  {
+    "id": 75,
+    "title": "Escrever cartas um para o outro",
+    "category": "desafio",
+    "description": "Cartas manuscritas expressando sentimentos"
+  },
+  {
+    "id": 76,
+    "title": "Acordar às 5h",
+    "category": "desafio",
+    "description": "Aproveitem o dia desde cedo"
+  },
+  {
+    "id": 77,
+    "title": "Ficar em silêncio por 2h",
+    "category": "desafio",
+    "description": "Comuniquem-se sem palavras"
+  },
+  {
+    "id": 78,
+    "title": "Madrugada acordados",
+    "category": "desafio",
+    "description": "Virem a noite conversando e vivenciando"
+  },
+  {
+    "id": 79,
+    "title": "Experimentar comida exótica",
+    "category": "desafio",
+    "description": "Restaurante de culinária que nunca provaram"
+  },
+  {
+    "id": 80,
+    "title": "Passar o dia sem espelhos",
+    "category": "desafio",
+    "description": "Sem se ver, só se sentindo"
+  },
+  {
+    "id": 81,
+    "title": "Feirinha de rua",
+    "category": "aleatorio",
+    "description": "Explorem uma feira que nunca foram"
+  },
+  {
+    "id": 82,
+    "title": "Dirigir sem destino",
+    "category": "aleatorio",
+    "description": "Peguem o carro e vejam onde param"
+  },
+  {
+    "id": 83,
+    "title": "Parque de patinação",
+    "category": "aleatorio",
+    "description": "Andem de patins ou skate juntos"
+  },
+  {
+    "id": 84,
+    "title": "Café da manhã na cama",
+    "category": "aleatorio",
+    "description": "Um prepara surpresa para o outro"
+  },
+  {
+    "id": 85,
+    "title": "Visitar um brechó",
+    "category": "aleatorio",
+    "description": "Achem tesouros em lojas de segunda mão"
+  },
+  {
+    "id": 86,
+    "title": "Aula de culinária",
+    "category": "aleatorio",
+    "description": "Façam um curso profissional"
+  },
+  {
+    "id": 87,
+    "title": "Tarde no café",
+    "category": "aleatorio",
+    "description": "Passem horas em um café conversando"
+  },
+  {
+    "id": 88,
+    "title": "Visitar um pet shop",
+    "category": "aleatorio",
+    "description": "Brinquem com animais disponíveis"
+  },
+  {
+    "id": 89,
+    "title": "Fazer tatuagem juntos",
+    "category": "aleatorio",
+    "description": "Tatuagens combinando (se quiserem!)"
+  },
+  {
+    "id": 90,
+    "title": "Sessão de fotos",
+    "category": "aleatorio",
+    "description": "Contratem um fotógrafo ou façam self"
+  },
+  {
+    "id": 91,
+    "title": "Boliche",
+    "category": "aleatorio",
+    "description": "Competição amistosa no boliche"
+  },
+  {
+    "id": 92,
+    "title": "Sala de fuga (escape room)",
+    "category": "aleatorio",
+    "description": "Resolvam enigmas juntos"
+  },
+  {
+    "id": 93,
+    "title": "Massagem profissional",
+    "category": "aleatorio",
+    "description": "Relaxem com massagens a quatro mãos"
+  },
+  {
+    "id": 94,
+    "title": "Visitar um aquário",
+    "category": "aleatorio",
+    "description": "Admirem a vida marinha"
+  },
+  {
+    "id": 95,
+    "title": "Mercado municipal",
+    "category": "aleatorio",
+    "description": "Provem iguarias locais"
+  },
+  {
+    "id": 96,
+    "title": "Tarde de vinhos",
+    "category": "aleatorio",
+    "description": "Degustação de vinhos ou cervejas artesanais"
+  },
+  {
+    "id": 97,
+    "title": "Parque aquático",
+    "category": "aleatorio",
+    "description": "Divirtam-se nos toboáguas"
+  },
+  {
+    "id": 98,
+    "title": "Mini golf",
+    "category": "aleatorio",
+    "description": "Joguem mini golfe"
+  },
+  {
+    "id": 99,
+    "title": "Visitar cidade vizinha",
+    "category": "aleatorio",
+    "description": "Turismo na cidade ao lado"
+  },
+  {
+    "id": 100,
+    "title": "Renovar os votos",
+    "category": "aleatorio",
+    "description": "Celebrem o amor de vocês de novo"
+  }
+]

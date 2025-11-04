@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - 100 Dates</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h1>💕 100 Dates</h1>
+            </div>
+            <div class="nav-menu">
+                <a href="/dashboard" class="nav-link active">Dashboard</a>
+                <a href="/dates" class="nav-link">Dates</a>
+                <a href="/gallery" class="nav-link">Galeria</a>
+                <a href="/random" class="nav-link">Aleatório</a>
+                <a href="/logout" class="nav-link">Sair</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="dashboard-header">
+            <h2>Bem-vindos, <span id="coupleName"></span>! 💑</h2>
+            <p><span id="partner1"></span> & <span id="partner2"></span></p>
+        </div>
+
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-icon">✅</div>
+                <div class="stat-content">
+                    <h3 id="completedCount">0</h3>
+                    <p>Dates Completos</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📋</div>
+                <div class="stat-content">
+                    <h3 id="remainingCount">100</h3>
+                    <p>Dates Restantes</p>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon">📊</div>
+                <div class="stat-content">
+                    <h3 id="percentage">0%</h3>
+                    <p>Progresso</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="progress-section">
+            <h3>Progresso do Desafio</h3>
+            <div class="progress-bar-container">
+                <div class="progress-bar" id="progressBar">
+                    <span id="progressText">0%</span>
+                </div>
+            </div>
+            <p class="progress-info">Você completou <strong id="completedNum">0</strong> de <strong>100</strong> dates!</p>
+        </div>
+
+        <div class="category-stats">
+            <h3>Progresso por Categoria</h3>
+            <div class="categories-grid" id="categoriesGrid">
+                <!-- Categorias serão inseridas aqui via JavaScript -->
+            </div>
+        </div>
+
+        <div class="quick-actions">
+            <h3>Ações Rápidas</h3>
+            <div class="actions-grid">
+                <a href="/dates" class="action-card">
+                    <div class="action-icon">📝</div>
+                    <h4>Ver Todos os Dates</h4>
+                    <p>Explore a lista completa de 100 dates</p>
+                </a>
+                <a href="/random" class="action-card">
+                    <div class="action-icon">🎲</div>
+                    <h4>Date Aleatório</h4>
+                    <p>Deixe o destino escolher seu próximo date</p>
+                </a>
+                <a href="/gallery" class="action-card">
+                    <div class="action-icon">📸</div>
+                    <h4>Galeria de Memórias</h4>
+                    <p>Reviva seus momentos especiais</p>
+                </a>
+            </div>
+        </div>
+
+        <div class="recent-dates" id="recentDates">
+            <h3>Últimos Dates Completados</h3>
+            <div id="recentDatesList">
+                <!-- Dates recentes serão inseridos aqui -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const categoryNames = {
+            'aventura': 'Aventura',
+            'natureza': 'Natureza',
+            'cultura': 'Cultura',
+            'casa': 'Em Casa',
+            'desafio': 'Desafio',
+            'aleatorio': 'Aleatório'
+        };
+
+        const categoryEmojis = {
+            'aventura': '🏔️',
+            'natureza': '🌿',
+            'cultura': '🎭',
+            'casa': '🏠',
+            'desafio': '💪',
+            'aleatorio': '🎲'
+        };
+
+        async function loadDashboard() {
+            try {
+                // Carregar informações do casal
+                const coupleResponse = await fetch('/api/couple-info');
+                const coupleData = await coupleResponse.json();
+
+                document.getElementById('coupleName').textContent = coupleData.couple_name;
+                document.getElementById('partner1').textContent = coupleData.partner1_name;
+                document.getElementById('partner2').textContent = coupleData.partner2_name;
+
+                // Carregar estatísticas
+                const statsResponse = await fetch('/api/stats');
+                const stats = await statsResponse.json();
+
+                document.getElementById('completedCount').textContent = stats.completed;
+                document.getElementById('remainingCount').textContent = stats.total - stats.completed;
+                document.getElementById('percentage').textContent = stats.percentage + '%';
+                document.getElementById('completedNum').textContent = stats.completed;
+                document.getElementById('progressText').textContent = stats.percentage + '%';
+
+                // Atualizar barra de progresso
+                const progressBar = document.getElementById('progressBar');
+                progressBar.style.width = stats.percentage + '%';
+
+                // Renderizar estatísticas por categoria
+                const categoriesGrid = document.getElementById('categoriesGrid');
+                categoriesGrid.innerHTML = '';
+
+                for (const [category, data] of Object.entries(stats.categories)) {
+                    const percentage = data.total > 0 ? Math.round((data.completed / data.total) * 100) : 0;
+                    const categoryCard = `
+                        <div class="category-card">
+                            <div class="category-header">
+                                <span class="category-emoji">${categoryEmojis[category] || '📌'}</span>
+                                <h4>${categoryNames[category] || category}</h4>
+                            </div>
+                            <div class="category-progress">
+                                <div class="category-progress-bar">
+                                    <div class="category-progress-fill" style="width: ${percentage}%"></div>
+                                </div>
+                                <span class="category-stats">${data.completed}/${data.total}</span>
+                            </div>
+                        </div>
+                    `;
+                    categoriesGrid.innerHTML += categoryCard;
+                }
+
+                // Carregar dates recentes
+                await loadRecentDates();
+
+            } catch (error) {
+                console.error('Erro ao carregar dashboard:', error);
+            }
+        }
+
+        async function loadRecentDates() {
+            try {
+                const response = await fetch('/api/dates');
+                const dates = await response.json();
+
+                // Filtrar e ordenar dates completados
+                const completedDates = dates
+                    .filter(date => date.completed)
+                    .sort((a, b) => new Date(b.completed_date) - new Date(a.completed_date))
+                    .slice(0, 5);
+
+                const recentDatesList = document.getElementById('recentDatesList');
+
+                if (completedDates.length === 0) {
+                    recentDatesList.innerHTML = '<p class="no-dates">Nenhum date completado ainda. Comece sua jornada! 🚀</p>';
+                    return;
+                }
+
+                recentDatesList.innerHTML = completedDates.map(date => {
+                    const completedDate = new Date(date.completed_date);
+                    const formattedDate = completedDate.toLocaleDateString('pt-BR');
+
+                    return `
+                        <div class="recent-date-card">
+                            <div class="recent-date-header">
+                                <span class="recent-date-emoji">${categoryEmojis[date.category]}</span>
+                                <div>
+                                    <h4>${date.title}</h4>
+                                    <span class="recent-date-category">${categoryNames[date.category]}</span>
+                                </div>
+                            </div>
+                            <p class="recent-date-date">Completado em ${formattedDate}</p>
+                            ${date.photos && date.photos.length > 0 ? `
+                                <div class="recent-date-photo">
+                                    <img src="/static/uploads/${date.photos[0]}" alt="${date.title}">
+                                </div>
+                            ` : ''}
+                        </div>
+                    `;
+                }).join('');
+
+            } catch (error) {
+                console.error('Erro ao carregar dates recentes:', error);
+            }
+        }
+
+        // Carregar dashboard quando a página carregar
+        loadDashboard();
+
+        // Atualizar a cada 30 segundos (sincronização)
+        setInterval(loadDashboard, 30000);
+    </script>
+</body>
+</html>

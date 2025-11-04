@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Galeria - 100 Dates</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h1>💕 100 Dates</h1>
+            </div>
+            <div class="nav-menu">
+                <a href="/dashboard" class="nav-link">Dashboard</a>
+                <a href="/dates" class="nav-link">Dates</a>
+                <a href="/gallery" class="nav-link active">Galeria</a>
+                <a href="/random" class="nav-link">Aleatório</a>
+                <a href="/logout" class="nav-link">Sair</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h2>📸 Galeria de Memórias</h2>
+            <p>Reviva seus momentos especiais juntos</p>
+        </div>
+
+        <div class="gallery-actions">
+            <button class="btn btn-primary" onclick="exportGallery()">
+                📥 Exportar Galeria
+            </button>
+            <select id="sortSelect" class="sort-select">
+                <option value="recent">Mais Recentes</option>
+                <option value="oldest">Mais Antigos</option>
+                <option value="category">Por Categoria</option>
+            </select>
+        </div>
+
+        <div class="gallery-stats">
+            <div class="gallery-stat">
+                <span class="stat-number" id="totalCompleted">0</span>
+                <span class="stat-label">Dates Completados</span>
+            </div>
+            <div class="gallery-stat">
+                <span class="stat-number" id="totalPhotos">0</span>
+                <span class="stat-label">Fotos</span>
+            </div>
+            <div class="gallery-stat">
+                <span class="stat-number" id="totalCategories">0</span>
+                <span class="stat-label">Categorias</span>
+            </div>
+        </div>
+
+        <div class="gallery-grid" id="galleryGrid">
+            <!-- Galeria será inserida aqui via JavaScript -->
+        </div>
+
+        <div id="emptyGallery" class="empty-state" style="display: none;">
+            <div class="empty-icon">📸</div>
+            <h3>Sua galeria ainda está vazia</h3>
+            <p>Complete seus primeiros dates e adicione fotos para começar a construir sua galeria de memórias!</p>
+            <a href="/dates" class="btn btn-primary">Ver Todos os Dates</a>
+        </div>
+    </div>
+
+    <!-- Modal de Visualização de Foto -->
+    <div class="modal" id="photoModal">
+        <div class="modal-content modal-photo">
+            <span class="close">&times;</span>
+            <div id="photoModalContent">
+                <!-- Conteúdo será inserido via JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let completedDates = [];
+
+        const categoryEmojis = {
+            'aventura': '🏔️',
+            'natureza': '🌿',
+            'cultura': '🎭',
+            'casa': '🏠',
+            'desafio': '💪',
+            'aleatorio': '🎲'
+        };
+
+        const categoryNames = {
+            'aventura': 'Aventura',
+            'natureza': 'Natureza',
+            'cultura': 'Cultura',
+            'casa': 'Em Casa',
+            'desafio': 'Desafio',
+            'aleatorio': 'Aleatório'
+        };
+
+        async function loadGallery() {
+            try {
+                const response = await fetch('/api/dates');
+                const allDates = await response.json();
+
+                completedDates = allDates.filter(date => date.completed);
+
+                if (completedDates.length === 0) {
+                    document.getElementById('galleryGrid').style.display = 'none';
+                    document.getElementById('emptyGallery').style.display = 'flex';
+                    return;
+                }
+
+                document.getElementById('galleryGrid').style.display = 'grid';
+                document.getElementById('emptyGallery').style.display = 'none';
+
+                // Atualizar estatísticas
+                updateStats();
+
+                // Renderizar galeria
+                renderGallery();
+
+            } catch (error) {
+                console.error('Erro ao carregar galeria:', error);
+            }
+        }
+
+        function updateStats() {
+            const totalPhotos = completedDates.reduce((sum, date) => {
+                return sum + (date.photos ? date.photos.length : 0);
+            }, 0);
+
+            const categories = new Set(completedDates.map(date => date.category));
+
+            document.getElementById('totalCompleted').textContent = completedDates.length;
+            document.getElementById('totalPhotos').textContent = totalPhotos;
+            document.getElementById('totalCategories').textContent = categories.size;
+        }
+
+        function renderGallery() {
+            const sortBy = document.getElementById('sortSelect').value;
+            let sortedDates = [...completedDates];
+
+            switch(sortBy) {
+                case 'recent':
+                    sortedDates.sort((a, b) => new Date(b.completed_date) - new Date(a.completed_date));
+                    break;
+                case 'oldest':
+                    sortedDates.sort((a, b) => new Date(a.completed_date) - new Date(b.completed_date));
+                    break;
+                case 'category':
+                    sortedDates.sort((a, b) => a.category.localeCompare(b.category));
+                    break;
+            }
+
+            const galleryGrid = document.getElementById('galleryGrid');
+            galleryGrid.innerHTML = sortedDates.map(date => {
+                const completedDate = new Date(date.completed_date);
+                const formattedDate = completedDate.toLocaleDateString('pt-BR');
+
+                return `
+                    <div class="gallery-card">
+                        <div class="gallery-card-header">
+                            <span class="gallery-emoji">${categoryEmojis[date.category]}</span>
+                            <span class="gallery-number">#${date.id}</span>
+                        </div>
+
+                        ${date.photos && date.photos.length > 0 ? `
+                            <div class="gallery-photos">
+                                ${date.photos.slice(0, 4).map((photo, index) => `
+                                    <div class="gallery-photo-item ${date.photos.length === 1 ? 'single' : ''}"
+                                         onclick="openPhotoModal(${date.id}, ${index})">
+                                        <img src="/static/uploads/${photo}" alt="${date.title}">
+                                    </div>
+                                `).join('')}
+                                ${date.photos.length > 4 ? `
+                                    <div class="gallery-photo-more" onclick="openPhotoModal(${date.id}, 0)">
+                                        +${date.photos.length - 4}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        ` : `
+                            <div class="gallery-no-photos">
+                                <span>📷</span>
+                                <p>Sem fotos</p>
+                            </div>
+                        `}
+
+                        <div class="gallery-card-content">
+                            <h3>${date.title}</h3>
+                            <p class="gallery-category">${categoryNames[date.category]}</p>
+                            <p class="gallery-date">📅 ${formattedDate}</p>
+
+                            ${date.notes ? `
+                                <div class="gallery-notes">
+                                    <p>${date.notes.length > 100 ? date.notes.substring(0, 100) + '...' : date.notes}</p>
+                                </div>
+                            ` : ''}
+
+                            <button class="btn btn-small btn-view" onclick="openPhotoModal(${date.id}, 0)">
+                                Ver Detalhes
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // Sort
+        document.getElementById('sortSelect').addEventListener('change', renderGallery);
+
+        // Modal
+        const modal = document.getElementById('photoModal');
+        const closeBtn = document.querySelector('.close');
+
+        closeBtn.onclick = function() {
+            modal.style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        function openPhotoModal(dateId, photoIndex) {
+            const date = completedDates.find(d => d.id === dateId);
+            if (!date) return;
+
+            const modalContent = document.getElementById('photoModalContent');
+            const completedDate = new Date(date.completed_date);
+            const formattedDate = completedDate.toLocaleDateString('pt-BR');
+
+            modalContent.innerHTML = `
+                <div class="photo-modal-header">
+                    <div>
+                        <h2>${categoryEmojis[date.category]} ${date.title}</h2>
+                        <p>${categoryNames[date.category]} • #${date.id} • ${formattedDate}</p>
+                    </div>
+                </div>
+
+                ${date.photos && date.photos.length > 0 ? `
+                    <div class="photo-viewer">
+                        <div class="photo-main">
+                            <img src="/static/uploads/${date.photos[photoIndex]}" alt="${date.title}" id="mainPhoto">
+                        </div>
+
+                        ${date.photos.length > 1 ? `
+                            <div class="photo-thumbnails">
+                                ${date.photos.map((photo, index) => `
+                                    <img src="/static/uploads/${photo}"
+                                         class="photo-thumb ${index === photoIndex ? 'active' : ''}"
+                                         onclick="changePhoto('${photo}', ${index})"
+                                         alt="Thumbnail ${index + 1}">
+                                `).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                ` : ''}
+
+                <div class="photo-modal-content">
+                    <p class="photo-description">${date.description}</p>
+
+                    ${date.notes ? `
+                        <div class="photo-notes">
+                            <h4>📝 Notas:</h4>
+                            <p>${date.notes}</p>
+                        </div>
+                    ` : ''}
+                </div>
+            `;
+
+            modal.style.display = 'block';
+        }
+
+        function changePhoto(photoSrc, index) {
+            document.getElementById('mainPhoto').src = `/static/uploads/${photoSrc}`;
+            document.querySelectorAll('.photo-thumb').forEach(thumb => thumb.classList.remove('active'));
+            document.querySelectorAll('.photo-thumb')[index].classList.add('active');
+        }
+
+        async function exportGallery() {
+            alert('Funcionalidade de exportação em desenvolvimento! Em breve você poderá exportar sua galeria como PDF ou álbum digital.');
+            // TODO: Implementar exportação como PDF ou imagem
+        }
+
+        // Carregar galeria quando a página carregar
+        loadGallery();
+
+        // Atualizar a cada 30 segundos
+        setInterval(loadGallery, 30000);
+    </script>
+</body>
+</html>
