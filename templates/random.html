@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Date Aleatório - 100 Dates</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h1>💕 100 Dates</h1>
+            </div>
+            <div class="nav-menu">
+                <a href="/dashboard" class="nav-link">Dashboard</a>
+                <a href="/dates" class="nav-link">Dates</a>
+                <a href="/gallery" class="nav-link">Galeria</a>
+                <a href="/random" class="nav-link active">Aleatório</a>
+                <a href="/logout" class="nav-link">Sair</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="random-page">
+            <div class="random-header">
+                <h2>🎲 Sorteio de Date</h2>
+                <p>Deixe o destino escolher seu próximo encontro!</p>
+            </div>
+
+            <div class="random-options">
+                <div class="option-group">
+                    <label>Filtrar por:</label>
+                    <select id="filterSelect" class="random-select">
+                        <option value="all">Todos os Dates</option>
+                        <option value="not-completed">Apenas Não Completados</option>
+                        <option value="aventura">🏔️ Aventura</option>
+                        <option value="natureza">🌿 Natureza</option>
+                        <option value="cultura">🎭 Cultura</option>
+                        <option value="casa">🏠 Em Casa</option>
+                        <option value="desafio">💪 Desafio</option>
+                        <option value="aleatorio">🎲 Aleatório</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="dice-container">
+                <div class="dice" id="dice">
+                    <div class="dice-face">🎲</div>
+                </div>
+            </div>
+
+            <button class="btn btn-large btn-primary" id="rollButton" onclick="rollDice()">
+                🎲 Rolar Dados
+            </button>
+
+            <div class="random-result" id="randomResult" style="display: none;">
+                <div class="result-card">
+                    <div class="result-header">
+                        <span class="result-emoji" id="resultEmoji">🎲</span>
+                        <span class="result-number" id="resultNumber">#1</span>
+                    </div>
+                    <h2 id="resultTitle">Título do Date</h2>
+                    <p class="result-category" id="resultCategory">Categoria</p>
+                    <p class="result-description" id="resultDescription">Descrição do date</p>
+
+                    <div class="result-actions">
+                        <button class="btn btn-primary" onclick="markAsCompleted()">
+                            ✅ Marcar como Completado
+                        </button>
+                        <button class="btn btn-secondary" onclick="rollDice()">
+                            🔄 Sortear Outro
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="random-stats">
+                <div class="random-stat-card">
+                    <span class="stat-icon">📊</span>
+                    <div>
+                        <h4 id="availableDates">100</h4>
+                        <p>Dates Disponíveis</p>
+                    </div>
+                </div>
+                <div class="random-stat-card">
+                    <span class="stat-icon">✅</span>
+                    <div>
+                        <h4 id="completedDates">0</h4>
+                        <p>Dates Completados</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="random-tips">
+                <h3>💡 Dicas para o Sorteio</h3>
+                <ul>
+                    <li>Use o filtro para sortear dates de uma categoria específica</li>
+                    <li>Escolha "Apenas Não Completados" para não repetir dates</li>
+                    <li>Deixe o universo decidir: escolha "Todos os Dates"!</li>
+                    <li>Quando o date for sorteado, comprometam-se a fazê-lo!</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal para completar date -->
+    <div class="modal" id="completeModal">
+        <div class="modal-content">
+            <span class="close" onclick="closeCompleteModal()">&times;</span>
+            <div id="completeModalContent">
+                <h2>Marcar Date como Completado</h2>
+
+                <div class="form-group">
+                    <label for="completeNotes">Notas (opcional)</label>
+                    <textarea id="completeNotes" rows="4" placeholder="Como foi a experiência? Onde foram? O que acharam?"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="completePhotos">Adicionar Fotos (opcional)</label>
+                    <input type="file" id="completePhotos" multiple accept="image/*">
+                    <div id="completePhotoPreview" class="photo-preview"></div>
+                </div>
+
+                <div class="modal-actions">
+                    <button class="btn btn-primary" onclick="submitComplete()">
+                        ✅ Confirmar
+                    </button>
+                    <button class="btn btn-secondary" onclick="closeCompleteModal()">
+                        Cancelar
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allDates = [];
+        let currentDate = null;
+        let isRolling = false;
+
+        const categoryEmojis = {
+            'aventura': '🏔️',
+            'natureza': '🌿',
+            'cultura': '🎭',
+            'casa': '🏠',
+            'desafio': '💪',
+            'aleatorio': '🎲'
+        };
+
+        const categoryNames = {
+            'aventura': 'Aventura',
+            'natureza': 'Natureza',
+            'cultura': 'Cultura',
+            'casa': 'Em Casa',
+            'desafio': 'Desafio',
+            'aleatorio': 'Aleatório'
+        };
+
+        async function loadDates() {
+            try {
+                const response = await fetch('/api/dates');
+                allDates = await response.json();
+                updateStats();
+            } catch (error) {
+                console.error('Erro ao carregar dates:', error);
+            }
+        }
+
+        function updateStats() {
+            const completed = allDates.filter(d => d.completed).length;
+            document.getElementById('availableDates').textContent = allDates.length - completed;
+            document.getElementById('completedDates').textContent = completed;
+        }
+
+        function rollDice() {
+            if (isRolling) return;
+
+            const filter = document.getElementById('filterSelect').value;
+            let availableDates = [...allDates];
+
+            // Aplicar filtros
+            if (filter === 'not-completed') {
+                availableDates = availableDates.filter(d => !d.completed);
+            } else if (filter !== 'all') {
+                availableDates = availableDates.filter(d => d.category === filter);
+                if (document.getElementById('filterSelect').value === 'not-completed') {
+                    availableDates = availableDates.filter(d => !d.completed);
+                }
+            }
+
+            if (availableDates.length === 0) {
+                alert('Nenhum date disponível com os filtros selecionados!');
+                return;
+            }
+
+            isRolling = true;
+            const dice = document.getElementById('dice');
+            const rollButton = document.getElementById('rollButton');
+            const resultDiv = document.getElementById('randomResult');
+
+            // Esconder resultado anterior
+            resultDiv.style.display = 'none';
+
+            // Animação do dado
+            dice.classList.add('rolling');
+            rollButton.disabled = true;
+            rollButton.textContent = '🎲 Sorteando...';
+
+            // Efeito de rolagem rápida
+            let rolls = 0;
+            const maxRolls = 20;
+            const rollInterval = setInterval(() => {
+                const randomDate = availableDates[Math.floor(Math.random() * availableDates.length)];
+                document.querySelector('.dice-face').textContent = categoryEmojis[randomDate.category];
+                rolls++;
+
+                if (rolls >= maxRolls) {
+                    clearInterval(rollInterval);
+                    finishRoll(availableDates);
+                }
+            }, 100);
+        }
+
+        function finishRoll(availableDates) {
+            const dice = document.getElementById('dice');
+            const rollButton = document.getElementById('rollButton');
+            const resultDiv = document.getElementById('randomResult');
+
+            // Sortear date final
+            currentDate = availableDates[Math.floor(Math.random() * availableDates.length)];
+
+            // Atualizar visual do dado
+            document.querySelector('.dice-face').textContent = categoryEmojis[currentDate.category];
+
+            setTimeout(() => {
+                dice.classList.remove('rolling');
+                isRolling = false;
+                rollButton.disabled = false;
+                rollButton.textContent = '🎲 Rolar Dados';
+
+                // Mostrar resultado
+                document.getElementById('resultEmoji').textContent = categoryEmojis[currentDate.category];
+                document.getElementById('resultNumber').textContent = `#${currentDate.id}`;
+                document.getElementById('resultTitle').textContent = currentDate.title;
+                document.getElementById('resultCategory').textContent = categoryNames[currentDate.category];
+                document.getElementById('resultDescription').textContent = currentDate.description;
+
+                resultDiv.style.display = 'block';
+                resultDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+
+            }, 500);
+        }
+
+        function markAsCompleted() {
+            if (!currentDate) return;
+
+            if (currentDate.completed) {
+                alert('Este date já foi completado!');
+                return;
+            }
+
+            const modal = document.getElementById('completeModal');
+            modal.style.display = 'block';
+
+            // Preview de fotos
+            const photoInput = document.getElementById('completePhotos');
+            photoInput.value = '';
+            document.getElementById('completePhotoPreview').innerHTML = '';
+            document.getElementById('completeNotes').value = '';
+
+            photoInput.addEventListener('change', function() {
+                const preview = document.getElementById('completePhotoPreview');
+                preview.innerHTML = '';
+
+                Array.from(this.files).forEach(file => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const img = document.createElement('img');
+                        img.src = e.target.result;
+                        preview.appendChild(img);
+                    }
+                    reader.readAsDataURL(file);
+                });
+            });
+        }
+
+        function closeCompleteModal() {
+            document.getElementById('completeModal').style.display = 'none';
+        }
+
+        async function submitComplete() {
+            if (!currentDate) return;
+
+            const notes = document.getElementById('completeNotes').value;
+            const photosInput = document.getElementById('completePhotos');
+            const photoFilenames = [];
+
+            // Upload de fotos
+            if (photosInput.files.length > 0) {
+                for (const file of photosInput.files) {
+                    const formData = new FormData();
+                    formData.append('photo', file);
+
+                    try {
+                        const response = await fetch('/api/upload', {
+                            method: 'POST',
+                            body: formData
+                        });
+                        const data = await response.json();
+                        if (data.success) {
+                            photoFilenames.push(data.filename);
+                        }
+                    } catch (error) {
+                        console.error('Erro ao fazer upload da foto:', error);
+                    }
+                }
+            }
+
+            // Marcar date como completado
+            try {
+                const response = await fetch(`/api/dates/${currentDate.id}/complete`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        notes: notes,
+                        photos: photoFilenames
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    closeCompleteModal();
+                    alert('Date marcado como completado! 🎉');
+                    await loadDates();
+                    document.getElementById('randomResult').style.display = 'none';
+                }
+            } catch (error) {
+                console.error('Erro ao completar date:', error);
+                alert('Erro ao completar date');
+            }
+        }
+
+        // Fechar modal ao clicar fora
+        window.onclick = function(event) {
+            const modal = document.getElementById('completeModal');
+            if (event.target == modal) {
+                closeCompleteModal();
+            }
+        }
+
+        // Carregar dates quando a página carregar
+        loadDates();
+
+        // Atualizar a cada 30 segundos
+        setInterval(loadDates, 30000);
+    </script>
+</body>
+</html>

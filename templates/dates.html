@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lista de Dates - 100 Dates</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-brand">
+                <h1>💕 100 Dates</h1>
+            </div>
+            <div class="nav-menu">
+                <a href="/dashboard" class="nav-link">Dashboard</a>
+                <a href="/dates" class="nav-link active">Dates</a>
+                <a href="/gallery" class="nav-link">Galeria</a>
+                <a href="/random" class="nav-link">Aleatório</a>
+                <a href="/logout" class="nav-link">Sair</a>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h2>100 Dates Challenge 🎯</h2>
+            <p>Explore e marque seus dates completados</p>
+        </div>
+
+        <div class="filters">
+            <button class="filter-btn active" data-category="all">Todos</button>
+            <button class="filter-btn" data-category="aventura">🏔️ Aventura</button>
+            <button class="filter-btn" data-category="natureza">🌿 Natureza</button>
+            <button class="filter-btn" data-category="cultura">🎭 Cultura</button>
+            <button class="filter-btn" data-category="casa">🏠 Em Casa</button>
+            <button class="filter-btn" data-category="desafio">💪 Desafio</button>
+            <button class="filter-btn" data-category="aleatorio">🎲 Aleatório</button>
+        </div>
+
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="🔍 Buscar dates...">
+        </div>
+
+        <div class="dates-grid" id="datesGrid">
+            <!-- Dates serão inseridos aqui via JavaScript -->
+        </div>
+    </div>
+
+    <!-- Modal de Detalhes do Date -->
+    <div class="modal" id="dateModal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <div id="modalContent">
+                <!-- Conteúdo será inserido via JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let allDates = [];
+        let currentFilter = 'all';
+
+        const categoryEmojis = {
+            'aventura': '🏔️',
+            'natureza': '🌿',
+            'cultura': '🎭',
+            'casa': '🏠',
+            'desafio': '💪',
+            'aleatorio': '🎲'
+        };
+
+        const categoryNames = {
+            'aventura': 'Aventura',
+            'natureza': 'Natureza',
+            'cultura': 'Cultura',
+            'casa': 'Em Casa',
+            'desafio': 'Desafio',
+            'aleatorio': 'Aleatório'
+        };
+
+        async function loadDates() {
+            try {
+                const response = await fetch('/api/dates');
+                allDates = await response.json();
+                renderDates();
+            } catch (error) {
+                console.error('Erro ao carregar dates:', error);
+            }
+        }
+
+        function renderDates() {
+            const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+            const filteredDates = allDates.filter(date => {
+                const matchesCategory = currentFilter === 'all' || date.category === currentFilter;
+                const matchesSearch = date.title.toLowerCase().includes(searchTerm) ||
+                                     date.description.toLowerCase().includes(searchTerm);
+                return matchesCategory && matchesSearch;
+            });
+
+            const datesGrid = document.getElementById('datesGrid');
+            datesGrid.innerHTML = filteredDates.map(date => `
+                <div class="date-card ${date.completed ? 'completed' : ''}" data-id="${date.id}">
+                    <div class="date-card-header">
+                        <span class="date-number">#${date.id}</span>
+                        ${date.completed ? '<span class="date-completed-badge">✅</span>' : ''}
+                    </div>
+                    <div class="date-emoji">${categoryEmojis[date.category]}</div>
+                    <h3>${date.title}</h3>
+                    <p class="date-description">${date.description}</p>
+                    <div class="date-card-footer">
+                        <span class="date-category">${categoryNames[date.category]}</span>
+                        <button class="btn btn-small btn-view" onclick="openDateModal(${date.id})">
+                            ${date.completed ? 'Ver Detalhes' : 'Marcar como Feito'}
+                        </button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Filtros
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentFilter = btn.dataset.category;
+                renderDates();
+            });
+        });
+
+        // Busca
+        document.getElementById('searchInput').addEventListener('input', renderDates);
+
+        // Modal
+        const modal = document.getElementById('dateModal');
+        const closeBtn = document.querySelector('.close');
+
+        closeBtn.onclick = function() {
+            modal.style.display = 'none';
+        }
+
+        window.onclick = function(event) {
+            if (event.target == modal) {
+                modal.style.display = 'none';
+            }
+        }
+
+        async function openDateModal(dateId) {
+            try {
+                const response = await fetch(`/api/dates/${dateId}`);
+                const date = await response.json();
+
+                const modalContent = document.getElementById('modalContent');
+                modalContent.innerHTML = `
+                    <div class="modal-header">
+                        <span class="modal-emoji">${categoryEmojis[date.category]}</span>
+                        <div>
+                            <h2>${date.title}</h2>
+                            <span class="modal-category">${categoryNames[date.category]} • #${date.id}</span>
+                        </div>
+                    </div>
+
+                    <p class="modal-description">${date.description}</p>
+
+                    ${date.completed ? `
+                        <div class="completed-info">
+                            <h3>✅ Date Completado!</h3>
+                            <p><strong>Data:</strong> ${new Date(date.completed_date).toLocaleDateString('pt-BR')}</p>
+
+                            ${date.notes ? `
+                                <div class="notes-section">
+                                    <h4>Notas:</h4>
+                                    <p>${date.notes}</p>
+                                </div>
+                            ` : ''}
+
+                            ${date.photos && date.photos.length > 0 ? `
+                                <div class="photos-section">
+                                    <h4>Fotos:</h4>
+                                    <div class="photos-grid">
+                                        ${date.photos.map(photo => `
+                                            <img src="/static/uploads/${photo}" alt="Foto do date">
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
+
+                            <button class="btn btn-secondary" onclick="uncompleteDate(${date.id})">
+                                Desmarcar Date
+                            </button>
+                        </div>
+                    ` : `
+                        <div class="complete-form">
+                            <h3>Marcar como Completado</h3>
+
+                            <div class="form-group">
+                                <label for="notes">Notas (opcional)</label>
+                                <textarea id="notes" rows="4" placeholder="Como foi a experiência? Onde foram? O que acharam?"></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="photos">Adicionar Fotos (opcional)</label>
+                                <input type="file" id="photos" multiple accept="image/*">
+                                <div id="photoPreview" class="photo-preview"></div>
+                            </div>
+
+                            <button class="btn btn-primary" onclick="completeDate(${date.id})">
+                                ✅ Marcar como Completado
+                            </button>
+                        </div>
+                    `}
+                `;
+
+                // Preview de fotos
+                if (!date.completed) {
+                    const photoInput = document.getElementById('photos');
+                    photoInput.addEventListener('change', function() {
+                        const preview = document.getElementById('photoPreview');
+                        preview.innerHTML = '';
+
+                        Array.from(this.files).forEach(file => {
+                            const reader = new FileReader();
+                            reader.onload = function(e) {
+                                const img = document.createElement('img');
+                                img.src = e.target.result;
+                                preview.appendChild(img);
+                            }
+                            reader.readAsDataURL(file);
+                        });
+                    });
+                }
+
+                modal.style.display = 'block';
+
+            } catch (error) {
+                console.error('Erro ao carregar date:', error);
+                alert('Erro ao carregar detalhes do date');
+            }
+        }
+
+        async function completeDate(dateId) {
+            const notes = document.getElementById('notes').value;
+            const photosInput = document.getElementById('photos');
+            const photoFilenames = [];
+
+            // Upload de fotos
+            if (photosInput.files.length > 0) {
+                for (const file of photosInput.files) {
+                    const formData = new FormData();
+                    formData.append('photo', file);
+
+                    try {
+                        const response = await fetch('/api/upload', {
+                            method: 'POST',
+                            body: formData
+                        });
+                        const data = await response.json();
+                        if (data.success) {
+                            photoFilenames.push(data.filename);
+                        }
+                    } catch (error) {
+                        console.error('Erro ao fazer upload da foto:', error);
+                    }
+                }
+            }
+
+            // Marcar date como completado
+            try {
+                const response = await fetch(`/api/dates/${dateId}/complete`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        notes: notes,
+                        photos: photoFilenames
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    modal.style.display = 'none';
+                    await loadDates();
+                    alert('Date marcado como completado! 🎉');
+                }
+            } catch (error) {
+                console.error('Erro ao completar date:', error);
+                alert('Erro ao completar date');
+            }
+        }
+
+        async function uncompleteDate(dateId) {
+            if (!confirm('Tem certeza que deseja desmarcar este date?')) {
+                return;
+            }
+
+            try {
+                const response = await fetch(`/api/dates/${dateId}/uncomplete`, {
+                    method: 'POST'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    modal.style.display = 'none';
+                    await loadDates();
+                }
+            } catch (error) {
+                console.error('Erro ao desmarcar date:', error);
+                alert('Erro ao desmarcar date');
+            }
+        }
+
+        // Carregar dates quando a página carregar
+        loadDates();
+
+        // Atualizar a cada 30 segundos
+        setInterval(loadDates, 30000);
+    </script>
+</body>
+</html>
